@@ -1,107 +1,146 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES, FEATURED, PRODUCTS } from "@/lib/data";
-import { SCENES } from "@/lib/images";
-import { CategoryCard, CtaBand, Ph, ProductCard } from "@/components/site";
+import { DEPARTMENTS, FAMILIES, FEATURED, SITE } from "@/lib/data";
+import { HeroSearch } from "@/components/header";
+import { IconArrow, IconDoc } from "@/components/icons";
+import { Cta, DeptCard, FamilyCard } from "@/components/site";
+
+const FAQ = [
+  ["Can instruments be tailored to our requirements?", "Tell us about the design, size, finish or branding you need. Our team will review your requirements and explain which custom options are available before preparing a quotation."],
+  ["Is there a minimum quantity for an order?", "Minimum quantities can vary by instrument and any custom requirements. Let us know what you need and how many items you would like. We will confirm the minimum quantity and pricing in your quotation."],
+  ["Can you arrange delivery to my country?", "Share your delivery country and city, along with the instruments you need. Our team will check the available shipping options and confirm the estimated timing and costs with your quotation."],
+  ["Does adding items to my Quote List confirm an order?", "No. Your Quote List is a list of instruments you would like to enquire about. Adding items or sending a quotation request does not take payment or confirm an order."],
+];
 
 export default function Home() {
-  const featured = FEATURED.map((c) => PRODUCTS.find((p) => p.code === c)!);
+  const featured = FEATURED.map((c) => FAMILIES.find((f) => f.code === c)!);
   return (
     <>
       <section className="hero">
-        {SCENES.hero && <div className="hero-bg"><Image src={SCENES.hero.src} alt="" fill priority sizes="100vw" /></div>}
-        <div className="wrap hero-grid">
-          <div>
-            <div className="eyebrow" style={{ color: "#7fd6de" }}>Manufacturer · Exporter · OEM</div>
-            <h1>Surgical, dental &amp; veterinary instruments, made to your specification.</h1>
-            <p>We manufacture instruments in <Ph>Sialkot, Pakistan</Ph> and supply hospitals, clinics, distributors and private-label brands in <Ph>40+</Ph> countries.</p>
-            <div className="cta">
-              <Link className="btn btn-primary" href="/products">Browse products</Link>
-              <Link className="btn btn-ghost" href="/contact">Request a quotation</Link>
+        <div className="hero-bg"><Image src="/images/hero-tray.jpg" alt="" fill priority sizes="100vw" /></div>
+        <div className="wrap">
+          <div className="hero-inner">
+            <div className="eyebrow">SurgiCore International</div>
+            <h1>Precision instruments <span>chosen for your practice</span></h1>
+            <p className="sub">{SITE.tagline} Browse 37 instrument families and request a tailored quotation.</p>
+            <HeroSearch />
+            <div className="hero-cta">
+              <Link className="btn btn-primary" href="/products">Explore instruments <IconArrow size={17} /></Link>
+              <a className="btn btn-ghost" href={SITE.catalogue.href} target="_blank" rel="noopener"><IconDoc size={17} /> Download catalogue</a>
             </div>
           </div>
-          <div className="hero-card">
-            <h3>Prices on request · Reply within <Ph>1 business day</Ph></h3>
-            <ol>
-              <li>Add the instruments you need to your <b>Quote List</b>.</li>
-              <li>Set sizes and quantities, then send the list to us.</li>
-              <li>We confirm price, lead time and shipping. No payment online.</li>
-            </ol>
+        </div>
+        <div className="facts">
+          <div className="wrap">
+            <div><b>8</b><span>Specialist departments</span></div>
+            <div><b>37</b><span>Instrument families</span></div>
+            <div><b>OEM</b><span>&amp; private-label options</span></div>
+            <div><b>Global</b><span>Supply and delivery</span></div>
           </div>
         </div>
-        <div className="trust"><div className="wrap">
-          <div><b><Ph>ISO 13485</Ph></b><span>Certified quality management</span></div>
-          <div><b><Ph>CE marked</Ph></b><span>Medical device conformity</span></div>
-          <div><b>OEM &amp; private label</b><span>Your brand, laser-marked</span></div>
-          <div><b>Worldwide delivery</b><span>DHL, FedEx or sea freight</span></div>
-        </div></div>
       </section>
 
-      <section>
+      <section className="section">
         <div className="wrap">
-          <div className="eyebrow">Product range</div>
-          <h2>Shop by department</h2>
-          <p className="lead">Eight departments covering surgery, dentistry, veterinary care and personal grooming.</p>
-          <div className="cat-grid">{CATEGORIES.map((c) => <CategoryCard key={c.slug} slug={c.slug} />)}</div>
-        </div>
-      </section>
-
-      <section style={{ background: "var(--bg)" }}>
-        <div className="wrap">
-          <div className="prod-head">
-            <div><div className="eyebrow">Popular instruments</div><h2>Best-selling patterns</h2></div>
-            <Link className="btn btn-outline" href="/products">View all products →</Link>
+          <div className="head">
+            <div>
+              <div className="eyebrow">Our departments</div>
+              <h2>Instruments for every specialty</h2>
+              <p className="lead">From operating theatres to dental clinics, veterinary practices, farms, salons and barbershops.</p>
+            </div>
+            <Link className="btn btn-outline" href="/products">View all instruments <IconArrow size={16} /></Link>
           </div>
-          <div className="prod-grid" style={{ marginTop: 28 }}>{featured.map((p) => <ProductCard key={p.code} product={p} />)}</div>
+          <div className="dept-grid">{DEPARTMENTS.map((d) => <DeptCard key={d.code} dept={d} />)}</div>
         </div>
       </section>
 
-      <section>
+      <section className="section bg-soft">
         <div className="wrap">
-          <div className="eyebrow">How ordering works</div>
-          <h2>From enquiry to delivery in four steps</h2>
-          <div className="steps four">
-            <div className="step"><div className="n">1</div><h3>Build your list</h3><p>Add instruments to your Quote List with sizes and quantities.</p></div>
-            <div className="step"><div className="n">2</div><h3>Get a quotation</h3><p>We reply with prices, lead time and shipping cost within <Ph>1 business day</Ph>.</p></div>
-            <div className="step"><div className="n">3</div><h3>Approve samples</h3><p>For new or custom items we can send samples before bulk production.</p></div>
-            <div className="step"><div className="n">4</div><h3>Production &amp; shipping</h3><p>Every batch is inspected, packed and shipped with tracking.</p></div>
+          <div className="head">
+            <div>
+              <div className="eyebrow">Featured instruments</div>
+              <h2>Popular instrument families</h2>
+              <p className="lead">Every family has a reference code. Add families to your Quote List and tell us the models, sizes and quantities you need.</p>
+            </div>
           </div>
-          <p style={{ marginTop: 22 }}><Link href="/how-to-order">Read the full ordering guide →</Link></p>
+          <div className="fam-grid">{featured.map((f) => <FamilyCard key={f.code} family={f} />)}</div>
         </div>
       </section>
 
-      <section style={{ background: "var(--navy)", color: "#fff" }}>
+      <section className="section">
         <div className="wrap split">
           <div>
-            <div className="eyebrow" style={{ color: "#7fd6de" }}>About SurgiCore</div>
-            <h2 style={{ color: "#fff" }}>Why buyers choose us</h2>
-            <div className="why one">
-              <div><h3>Own manufacturing</h3><p>Forging, machining, heat treatment and finishing under one roof.</p></div>
-              <div><h3>Inspected batches</h3><p>Hardness, sharpness and corrosion tests on every batch, with certificates on request.</p></div>
-              <div><h3>Custom &amp; private label</h3><p>Your logo laser-marked, custom patterns from drawings or samples, and branded packaging.</p></div>
+            <div className="eyebrow">Tailored to you</div>
+            <h2>Custom, OEM and private-label instruments</h2>
+            <p className="lead">Tell us about the design, size, finish or branding you need. Our team reviews your requirements and explains the custom options available before preparing your quotation.</p>
+            <ul className="checks">
+              <li><div><b>Design and size</b><span>Tell us the design and size you need and we&apos;ll confirm what can be supplied.</span></div></li>
+              <li><div><b>Materials and finishes</b><span>Options depend on the instrument. We confirm the available specifications before you order.</span></div></li>
+              <li><div><b>Your branding</b><span>OEM and private-label options for distributors and brands.</span></div></li>
+            </ul>
+            <div style={{ marginTop: 30, display: "flex", gap: 12, flexWrap: "wrap" }}>
+              <Link className="btn btn-primary" href="/contact#enquiry">Discuss a custom order</Link>
+              <Link className="btn btn-outline" href="/faqs">Read the FAQs</Link>
             </div>
-            <p style={{ marginTop: 24 }}><Link href="/about" style={{ color: "#7fd6de" }}>More about our company and certificates →</Link></p>
           </div>
-          {SCENES.workshop && (
+          <div className="split-img"><Image src="/images/departments/general-surgical.jpg" alt="Surgical instruments being prepared on a sterile tray" fill sizes="(max-width:900px) 100vw, 560px" /></div>
+        </div>
+      </section>
+
+      <section className="section dark">
+        <div className="wrap">
+          <div className="head">
             <div>
-              <div className="split-img"><Image src={SCENES.workshop.src} alt="Steel being forged in a workshop" fill sizes="(max-width:960px) 100vw, 560px" /></div>
-              <p className="credit" style={{ color: "#a9c0d6" }}>Example photo. Replace with a photo of the SurgiCore factory.</p>
+              <div className="eyebrow" style={{ color: "#5cc3f5" }}>How ordering works</div>
+              <h2>From your requirements to a quotation</h2>
+              <p className="lead">No online payment. Our team confirms specifications, pricing, availability and delivery before you place an order.</p>
             </div>
-          )}
-        </div>
-      </section>
-
-      <section id="catalogue" style={{ padding: "56px 0", borderBottom: "1px solid var(--line)" }}>
-        <div className="wrap" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 24, flexWrap: "wrap" }}>
-          <div>
-            <h2 style={{ marginBottom: ".2em" }}>Full product catalogue (PDF)</h2>
-            <p className="lead" style={{ margin: 0 }}>Every pattern with codes and sizes. <Ph>Link the real PDF here</Ph>.</p>
+            <Link className="btn btn-white" href="/how-to-order">Ordering guide <IconArrow size={16} /></Link>
           </div>
-          <a className="btn btn-primary" href="https://www.surgicoreinternational.com/catalogues" target="_blank" rel="noopener">View current catalogue</a>
+          <div className="steps">
+            {[
+              ["Explore the catalogue", "Browse departments or search by instrument name or product code."],
+              ["Build your Quote List", "Add instrument families with quantities, models, sizes and finishes."],
+              ["Send your request", "Send your list by WhatsApp or email in one click."],
+              ["Review your quotation", "We confirm specifications, pricing, availability and delivery in writing."],
+            ].map(([t, d], i) => (
+              <div className="step" key={t}><div className="n">0{i + 1}</div><h3 style={{ color: "var(--navy)" }}>{t}</h3><p>{d}</p></div>
+            ))}
+          </div>
         </div>
       </section>
 
-      <CtaBand title="Need a price for your order?" text="Send your list of instruments and quantities. We reply within one business day." href="/contact" label="Request a quotation" />
+      <section className="section">
+        <div className="wrap">
+          <div className="cat-band">
+            <div>
+              <div className="eyebrow" style={{ color: "#5cc3f5" }}>Instrument catalogue</div>
+              <h2>The complete range in one PDF</h2>
+              <p>All 37 instrument families across eight departments, with the parent and family reference codes you need for your enquiry.</p>
+              <div className="meta"><span>PDF · {SITE.catalogue.size}</span><span>{SITE.catalogue.pages} pages</span><span>Updated {SITE.catalogue.updated}</span></div>
+              <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+                <a className="btn btn-primary" href={SITE.catalogue.href} download><IconDoc size={17} /> Download catalogue</a>
+                <Link className="btn btn-ghost" href="/catalogue">View online</Link>
+              </div>
+            </div>
+            <div className="img"><Image src="/images/open-catalogue.png" alt="SurgiCore International instrument catalogue" fill sizes="(max-width:900px) 100vw, 520px" /></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section bg-soft">
+        <div className="wrap faq-grid">
+          <div>
+            <div className="eyebrow">FAQs</div>
+            <h2>Questions before you order</h2>
+            <p className="lead">For anything more specific, talk to our team.</p>
+            <Link className="link-arrow" href="/faqs">See all FAQs →</Link>
+          </div>
+          <div>{FAQ.map(([q, a], i) => <details className="qa" key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+        </div>
+      </section>
+
+      <Cta />
     </>
   );
 }

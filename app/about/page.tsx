@@ -1,75 +1,65 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { SCENES } from "@/lib/images";
-import { CtaBand, PageHero, Ph } from "@/components/site";
+import Link from "next/link";
+import { DEPARTMENTS, FAMILIES, SITE } from "@/lib/data";
+import { IconArrow } from "@/components/icons";
+import { Cta, DeptCard, PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "SurgiCore International manufactures surgical, dental and veterinary instruments in Sialkot, Pakistan, for hospitals, distributors and private-label brands worldwide.",
+  description: "SurgiCore International is a manufacturer and global supplier of surgical, dental, veterinary and personal-care instruments, with 37 instrument families across eight departments.",
   alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
   return (
     <>
-      <PageHero crumbs={[["Home", "/"], ["About"]]} title="About SurgiCore International">
-        A manufacturer of precision instruments, supplying hospitals, distributors and private-label brands around the world.
+      <PageHero crumbs={[["Home", "/"], ["About"]]} title="About SurgiCore International" image="/images/departments/orthopedic.jpg">
+        Instruments for your practice. Support for your requirements.
       </PageHero>
 
-      <section>
+      <section className="section">
         <div className="wrap split">
-          <div className="prose">
+          <div>
             <div className="eyebrow">Our story</div>
-            <h2>Made in Sialkot, used worldwide</h2>
-            <p>SurgiCore International was founded in <Ph>20XX</Ph> by <Ph>founder name</Ph> in <Ph>Sialkot, Pakistan</Ph>, a city known worldwide for surgical instrument manufacturing. <Ph>Add 2–3 sentences about how the company started and what makes it different.</Ph></p>
-            <p>Our team of <Ph>XX</Ph> craftsmen and quality inspectors produces instruments for surgery, dentistry, veterinary care and personal grooming. Buyers deal directly with the factory, not a middleman.</p>
+            <h2>A focused supplier, committed to your requirements</h2>
+            <p className="lead">{SITE.tagline}</p>
+            <p>SurgiCore International brings surgical, dental, veterinary and personal-care instruments together in one catalogue, helping you explore the options for your requirements.</p>
+            <p>Browse by department, review each instrument family and choose the options and quantities you need. Share your selection with our team to request pricing and availability before confirming an order.</p>
+            <ul className="checks">
+              <li><div><b>{FAMILIES.length} instrument families, {DEPARTMENTS.length} departments</b><span>One catalogue for surgery, dentistry, orthopedics, gynecology, veterinary, livestock, beauty and barbering.</span></div></li>
+              <li><div><b>Tailored to your requirements</b><span>Design, size, finish and branding options reviewed with you before quotation, including OEM and private label.</span></div></li>
+              <li><div><b>Global supply</b><span>Delivery options to your country confirmed with every quotation.</span></div></li>
+            </ul>
           </div>
-          {SCENES.about && (
-            <div>
-              <div className="split-img"><Image src={SCENES.about.src} alt="Surgical instruments laid out for use" fill sizes="(max-width:960px) 100vw, 560px" /></div>
-              <p className="credit">Example photo. Replace with SurgiCore&apos;s own photos.</p>
-            </div>
-          )}
-        </div>
-        <div className="wrap">
-          <div className="stats">
-            <div className="stat"><b><Ph>20XX</Ph></b><span>Year founded</span></div>
-            <div className="stat"><b><Ph>2,000+</Ph></b><span>Instrument patterns</span></div>
-            <div className="stat"><b><Ph>40+</Ph></b><span>Countries supplied</span></div>
-            <div className="stat"><b><Ph>XX</Ph></b><span>Skilled staff</span></div>
-          </div>
+          <div className="split-img"><Image src="/images/departments/general-surgical.jpg" alt="Surgeons using instruments from a sterile tray" fill sizes="(max-width:900px) 100vw, 560px" /></div>
         </div>
       </section>
 
-      <section style={{ background: "var(--bg)" }}>
-        <div className="wrap">
-          <div className="eyebrow">Manufacturing</div>
-          <h2>How our instruments are made</h2>
-          <div className="steps four">
-            <div className="step"><div className="n">1</div><h3>Forging</h3><p>Stainless steel is drop-forged into shape.</p></div>
-            <div className="step"><div className="n">2</div><h3>Machining</h3><p>Jaws, joints and serrations are milled and fitted by hand.</p></div>
-            <div className="step"><div className="n">3</div><h3>Heat treatment</h3><p>Hardening and tempering for strength and a lasting edge.</p></div>
-            <div className="step"><div className="n">4</div><h3>Finishing</h3><p>Polishing, passivation and laser-marking with your brand.</p></div>
+      <section className="section dark">
+        <div className="wrap split rev">
+          <div>
+            <div className="eyebrow" style={{ color: "#5cc3f5" }}>How we work with you</div>
+            <h2>Clear quotations, no surprises</h2>
+            <p className="lead">Every order starts with a conversation. We confirm specifications, pricing, availability and delivery in writing before you commit, and no payment is taken when you send an enquiry.</p>
+            <ul className="checks">
+              <li><div><b>Reference codes on every family</b><span>Parent and family codes make it easy to specify exactly what you need.</span></div></li>
+              <li><div><b>Specifications confirmed for you</b><span>Material and finish options depend on the instrument; our team confirms what is available.</span></div></li>
+              <li><div><b>Support after delivery</b><span>If anything is damaged, missing or incorrect, contact us and we will review it with you.</span></div></li>
+            </ul>
+            <div style={{ marginTop: 28 }}><Link className="btn btn-white" href="/how-to-order">How ordering works <IconArrow size={16} /></Link></div>
           </div>
-          <p className="hint" style={{ marginTop: 16 }}><Ph>Add real photos of the factory, machines and team here. Real photos build more trust than any text.</Ph></p>
+          <div className="split-img" style={{ background: "#0a1f38" }}><Image src="/images/world-map.jpg" alt="Map illustrating SurgiCore International's global supply" fill sizes="(max-width:900px) 100vw, 560px" /></div>
         </div>
       </section>
 
-      <section id="quality" style={{ background: "var(--navy)", color: "#fff" }}>
+      <section className="section">
         <div className="wrap">
-          <div className="eyebrow" style={{ color: "#7fd6de" }}>Quality &amp; certificates</div>
-          <h2 style={{ color: "#fff" }}>Every batch inspected</h2>
-          <p className="lead" style={{ color: "#c3d4e5" }}>We test hardness, sharpness, joint action and corrosion resistance before packing. Inspection reports and certificates are available on request.</p>
-          <div className="certs">
-            <div className="cert"><b><Ph>ISO 13485:2016</Ph></b><small>Certificate no. <Ph>XXXX</Ph></small></div>
-            <div className="cert"><b><Ph>CE (EU MDR)</Ph></b><small>Class I instruments</small></div>
-            <div className="cert"><b><Ph>FDA registered</Ph></b><small>Establishment no. <Ph>XXXX</Ph></small></div>
-          </div>
-          <p className="hint" style={{ marginTop: 16, color: "#a9c0d6" }}>List only certificates the company actually holds, each linked to its certificate PDF.</p>
+          <div className="head"><div><div className="eyebrow">What we supply</div><h2>Our eight departments</h2></div></div>
+          <div className="dept-grid">{DEPARTMENTS.map((d) => <DeptCard key={d.code} dept={d} />)}</div>
         </div>
       </section>
-
-      <CtaBand title="Interested in private label?" text="Send us your designs or samples and we'll quote for production with your branding." href="/contact" label="Contact our team" />
+      <Cta />
     </>
   );
 }

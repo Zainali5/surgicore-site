@@ -1,156 +1,128 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORIES, IS_LIVE, SITE, getCategory, productUrl, waLink, type Product } from "@/lib/data";
-import { categoryImage, productImage } from "@/lib/images";
-import { AddToQuote, QuoteButton } from "./quote";
-import { NavLinks } from "./nav";
+import { DEPARTMENTS, SITE, familiesIn, familyImage, familyUrl, waLink, type Department, type Family } from "@/lib/data";
+import { IconArrow, IconMail, IconPhone, IconWhatsApp } from "./icons";
+import { QuickAdd } from "./quote";
 
-/** Highlights details SurgiCore still has to fill in. */
-export function Ph({ children }: { children: React.ReactNode }) {
-  return <span className="ph" title="Placeholder: replace with the real detail">{children}</span>;
-}
-
-export function ConceptBanner() {
-  if (IS_LIVE) return null;
+export function FamilyCard({ family, priority = false }: { family: Family; priority?: boolean }) {
+  const ref = { code: family.code, name: family.name, image: familyImage(family), url: familyUrl(family) };
   return (
-    <div className="concept"><div className="wrap">
-      <span><b>Concept redesign. This is not the official SurgiCore website.</b> Highlighted text like <Ph>this</Ph> is a placeholder for real details. Products are examples.</span>
-    </div></div>
-  );
-}
-
-export function Logo() {
-  return (
-    <Link href="/" className="logo" aria-label="SurgiCore International home">
-      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#12304f" /><path d="M12 27c4 0 6-2 8-7s4-7 8-7" stroke="#5fd0d9" strokeWidth="3" fill="none" strokeLinecap="round" /><circle cx="12" cy="27" r="3" fill="#fff" /><circle cx="28" cy="13" r="3" fill="#fff" /></svg>
-      <span>SurgiCore<small>INTERNATIONAL</small></span>
-    </Link>
-  );
-}
-
-export function Header() {
-  return (
-    <header className="site-header">
-      <div className="topbar"><div className="wrap">
-        <span className="hide-md">Manufacturer &amp; exporter of surgical instruments · Worldwide shipping</span>
-        <span><a href={`tel:${SITE.phoneLink}`}>{SITE.phone}</a> &nbsp;·&nbsp; <Ph>{SITE.email}</Ph></span>
-      </div></div>
-      <div className="wrap nav">
-        <Logo />
-        <NavLinks />
-        <div className="nav-right">
-          <Link className="btn btn-outline btn-sm hide-sm" href="/#catalogue">Catalogue (PDF)</Link>
-          <QuoteButton />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-export function Footer() {
-  return (
-    <footer className="site-footer"><div className="wrap">
-      <div className="foot">
-        <div>
-          <h4>SurgiCore International</h4>
-          <p>Manufacturer and exporter of surgical, dental, veterinary and beauty instruments.</p>
-          <p><a href={`tel:${SITE.phoneLink}`}>{SITE.phone}</a><br /><Ph>{SITE.email}</Ph><br /><Ph>{SITE.address}</Ph></p>
-        </div>
-        <div><h4>Products</h4><ul>
-          {CATEGORIES.slice(0, 6).map((c) => <li key={c.slug}><Link href={`/products/${c.slug}`}>{c.short}</Link></li>)}
-          <li><Link href="/products">All products →</Link></li>
-        </ul></div>
-        <div><h4>Company</h4><ul>
-          <li><Link href="/about">About us</Link></li>
-          <li><Link href="/about#quality">Quality &amp; certificates</Link></li>
-          <li><Link href="/#catalogue">Catalogue</Link></li>
-          <li><Link href="/contact">Contact</Link></li>
-        </ul></div>
-        <div><h4>Ordering</h4><ul>
-          <li><Link href="/how-to-order">How to order</Link></li>
-          <li><Link href="/how-to-order#shipping">Shipping &amp; payment</Link></li>
-          <li><Link href="/how-to-order#faq">FAQs</Link></li>
-          <li><Link href="/credits">Photo credits</Link></li>
-        </ul></div>
-      </div>
-      {/* No public admin / "owner sign in" link: the login page should not be advertised. */}
-      <div className="foot-bottom">
-        <span>© 2026 SurgiCore International. All rights reserved.</span>
-        <span><Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link></span>
-      </div>
-    </div></footer>
-  );
-}
-
-export function WhatsAppFab() {
-  return (
-    <a className="wa" href={waLink("Hello SurgiCore, I'd like a quotation.")} target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-      <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z" /></svg>
-    </a>
-  );
-}
-
-export function ProductPhoto({ product, sizes, priority = false, large = false }: { product: Product; sizes: string; priority?: boolean; large?: boolean }) {
-  const img = productImage(product);
-  return (
-    <div className={`photo${img?.contain ? " contain" : ""}${large ? " large" : ""}`}>
-      {img ? (
-        <Image src={img.src} alt={product.name} fill sizes={sizes} priority={priority} />
-      ) : (
-        <span className="nophoto">Product photo</span>
-      )}
-      {img?.example && <span className="tag">Example photo</span>}
-    </div>
-  );
-}
-
-export function ProductCard({ product }: { product: Product }) {
-  const cat = getCategory(product.category)!;
-  return (
-    <article className="prod">
-      <Link href={productUrl(product)} aria-label={product.name} tabIndex={-1}>
-        <ProductPhoto product={product} sizes="(max-width:560px) 100vw, (max-width:960px) 50vw, 280px" />
+    <article className="fam">
+      <Link href={ref.url} className="pic" tabIndex={-1} aria-hidden="true">
+        <Image src={ref.image} alt="" fill sizes="(max-width:560px) 50vw, (max-width:1100px) 33vw, 290px" priority={priority} />
       </Link>
       <div className="body">
-        <div className="code">{product.code}</div>
-        <h3><Link href={productUrl(product)}>{product.name}</Link></h3>
-        <div className="spec">{cat.short} · Stainless steel</div>
-        <AddToQuote code={product.code} name={product.name} sizes={product.sizes} />
+        <div className="codes"><span className="code-tag">{family.code}</span><span className="code-tag grey">{family.dept}</span></div>
+        <h3><Link href={ref.url}>{family.name}</Link></h3>
+        <p>{family.summary}</p>
+        <div className="actions">
+          <Link className="btn btn-navy btn-sm" href={ref.url}>View details</Link>
+          <QuickAdd family={ref} />
+        </div>
       </div>
     </article>
   );
 }
 
-export function CategoryCard({ slug }: { slug: string }) {
-  const c = getCategory(slug)!;
-  const img = categoryImage(slug);
+export function DeptCard({ dept }: { dept: Department }) {
+  const n = familiesIn(dept.code).length;
   return (
-    <Link className="cat" href={`/products/${c.slug}`}>
-      <div className="cat-img">{img && <Image src={img.src} alt="" fill sizes="(max-width:560px) 100vw, (max-width:960px) 50vw, 280px" />}</div>
-      <div className="cat-body"><h3>{c.short}</h3><span>View range →</span></div>
+    <Link className="dept" href={`/products/${dept.slug}`}>
+      <Image src={dept.image} alt="" fill sizes="(max-width:560px) 100vw, (max-width:1100px) 33vw, 300px" />
+      <div className="body">
+        <div className="code">{dept.code} · {n} FAMILIES</div>
+        <h3>{dept.name}</h3>
+        <p>{dept.audience}</p>
+        <span className="more">Explore range <IconArrow size={16} /></span>
+      </div>
     </Link>
   );
 }
 
-export function PageHero({ crumbs, title, children }: { crumbs: [string, string?][]; title: string; children?: React.ReactNode }) {
+export function PageHero({ crumbs, title, image, children }: { crumbs: [string, string?][]; title: string; image?: string; children?: React.ReactNode }) {
   return (
-    <div className="page-hero"><div className="wrap">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        {crumbs.map(([label, href], i) => (
-          <span key={label}>{i > 0 && " / "}{href ? <Link href={href}>{label}</Link> : <span aria-current="page">{label}</span>}</span>
-        ))}
-      </nav>
-      <h1>{title}</h1>
-      {children && <p>{children}</p>}
-    </div></div>
+    <div className="page-hero">
+      {image && <div className="bgimg"><Image src={image} alt="" fill priority sizes="100vw" /></div>}
+      <div className="wrap">
+        <nav className="crumbs" aria-label="Breadcrumb">
+          {crumbs.map(([label, href], i) => (
+            <span key={label}>{i > 0 && <span className="sep">/ </span>}{href ? <Link href={href}>{label}</Link> : <span aria-current="page">{label}</span>}</span>
+          ))}
+        </nav>
+        <h1>{title}</h1>
+        {children && <p>{children}</p>}
+      </div>
+    </div>
   );
 }
 
-export function CtaBand({ title, text, href, label }: { title: string; text: React.ReactNode; href: string; label: string }) {
+export function Cta({ title = "Discuss your instrument requirements", text = "Send instrument names or codes, preferred sizes and quantities. Our team will confirm specifications and availability." }: { title?: string; text?: string }) {
   return (
-    <div className="cta-band"><div className="wrap">
-      <div><h2>{title}</h2><p>{text}</p></div>
-      <Link className="btn" href={href}>{label}</Link>
-    </div></div>
+    <section className="cta">
+      <div className="wrap">
+        <div><h2>{title}</h2><p>{text}</p></div>
+        <div className="btns">
+          <Link className="btn btn-white" href="/contact#enquiry">Request a quotation</Link>
+          <a className="btn btn-ghost" href={waLink("Hello SurgiCore, I'd like to discuss my instrument requirements.")} target="_blank" rel="noopener"><IconWhatsApp /> WhatsApp</a>
+        </div>
+      </div>
+    </section>
   );
 }
+
+export function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="foot">
+          <div>
+            <Image src="/images/logo-light.png" alt="SurgiCore International" width={130} height={46} />
+            <p>{SITE.tagline}</p>
+            <p>Browse the catalogue, then send your requirements for a tailored quotation.</p>
+          </div>
+          <div>
+            <h4>Departments</h4>
+            <ul>{DEPARTMENTS.slice(0, 4).map((d) => <li key={d.code}><Link href={`/products/${d.slug}`}>{d.short}</Link></li>)}</ul>
+          </div>
+          <div>
+            <h4>&nbsp;</h4>
+            <ul>{DEPARTMENTS.slice(4).map((d) => <li key={d.code}><Link href={`/products/${d.slug}`}>{d.short}</Link></li>)}</ul>
+          </div>
+          <div>
+            <h4>Help &amp; ordering</h4>
+            <ul>
+              <li><Link href="/how-to-order">How to order</Link></li>
+              <li><Link href="/catalogue">Catalogue (PDF)</Link></li>
+              <li><Link href="/delivery">Delivery</Link></li>
+              <li><Link href="/returns">Returns &amp; support</Link></li>
+              <li><Link href="/faqs">FAQs</Link></li>
+              <li><Link href="/about">About us</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <ul>
+              <li><a href={`mailto:${SITE.email}`} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><IconMail size={15} />{SITE.email}</a></li>
+              <li><a href={`tel:${SITE.phoneLink}`} style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><IconPhone size={15} />{SITE.phone}</a></li>
+              <li><a href={waLink()} target="_blank" rel="noopener" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}><IconWhatsApp size={15} />WhatsApp</a></li>
+            </ul>
+            <Link className="btn btn-primary btn-sm" href="/contact#enquiry" style={{ marginTop: 14 }}>Request a quotation</Link>
+          </div>
+        </div>
+        <div className="foot-bottom">
+          <span>© 2026 SurgiCore International. All rights reserved.</span>
+          <nav aria-label="Legal"><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link><Link href="/delivery">Delivery</Link><Link href="/returns">Returns</Link></nav>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function WhatsAppFab() {
+  return (
+    <a className="wa-fab" href={waLink("Hello SurgiCore, I'd like to discuss my instrument requirements.")} target="_blank" rel="noopener" aria-label="Chat with SurgiCore on WhatsApp">
+      <span style={{ color: "#fff" }}><IconWhatsApp size={30} /></span>
+    </a>
+  );
+}
+

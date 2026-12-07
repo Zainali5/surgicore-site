@@ -1,32 +1,39 @@
 import Link from "next/link";
-import { CATEGORIES, PRODUCTS, productsIn, type Category } from "@/lib/data";
-import { PageHero } from "./site";
-import { ProductBrowser } from "./browser";
+import { DEPARTMENTS, FAMILIES, familiesIn, type Department } from "@/lib/data";
+import { FamilyBrowser } from "./browser";
+import { Cta, PageHero } from "./site";
 
-/** Shared layout for /products and /products/[category]. */
-export function Catalog({ category }: { category?: Category }) {
-  const products = category ? productsIn(category.slug) : PRODUCTS;
+/** Shared layout for /products and /products/[dept]. */
+export function Catalog({ dept }: { dept?: Department }) {
+  const families = dept ? familiesIn(dept.code) : FAMILIES;
   return (
     <>
       <PageHero
-        crumbs={category ? [["Home", "/"], ["Products", "/products"], [category.short]] : [["Home", "/"], ["Products"]]}
-        title={category ? category.name : "All products"}
+        crumbs={dept ? [["Home", "/"], ["Instruments", "/products"], [dept.short]] : [["Home", "/"], ["Instruments"]]}
+        title={dept ? dept.name : "All instruments"}
+        image={dept ? dept.image : "/images/hero-tray.jpg"}
       >
-        {category ? category.blurb : "Choose a size, add instruments to your Quote List, then send it to us for a quotation."}
+        {dept
+          ? `${dept.blurb} ${dept.code} · ${families.length} instrument families.`
+          : `${FAMILIES.length} instrument families across ${DEPARTMENTS.length} departments. Add the families you need to your Quote List and request a tailored quotation.`}
       </PageHero>
-      <section style={{ paddingTop: 40, background: "var(--bg)" }}>
+      <section className="section bg-soft" style={{ paddingTop: 48 }}>
         <div className="wrap layout">
           <nav className="side" aria-label="Departments">
-            <Link href="/products" className={!category ? "on" : undefined}>All products<span>{PRODUCTS.length}</span></Link>
-            {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/products/${c.slug}`} className={category?.slug === c.slug ? "on" : undefined}>
-                {c.short}<span>{productsIn(c.slug).length}</span>
+            <Link href="/products" className={!dept ? "on" : undefined} aria-current={!dept ? "page" : undefined}>All departments<span>{FAMILIES.length}</span></Link>
+            {DEPARTMENTS.map((d) => (
+              <Link key={d.code} href={`/products/${d.slug}`} className={dept?.code === d.code ? "on" : undefined} aria-current={dept?.code === d.code ? "page" : undefined}>
+                {d.short}<span>{familiesIn(d.code).length}</span>
               </Link>
             ))}
           </nav>
-          <ProductBrowser products={products} />
+          <div>
+            <div className="note">Prices depend on model, quantity, finish and branding, so we quote each request individually. Add instrument families to your Quote List and our team will confirm specifications, pricing and availability.</div>
+            <FamilyBrowser families={families} />
+          </div>
         </div>
       </section>
+      <Cta />
     </>
   );
 }

@@ -1,71 +1,87 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { waLink } from "@/lib/data";
+import { useRef, useState } from "react";
+import { SITE, mailLink, waLink } from "@/lib/data";
+import { IconMail, IconWhatsApp } from "./icons";
 import { useQuote } from "./quote";
 
-const TYPES = ["Hospital / clinic", "Distributor / wholesaler", "Private-label brand", "Veterinary practice", "Salon / barber", "Other"];
+const BUYER = ["Hospital / surgical centre", "Clinic / practice", "Distributor / wholesaler", "Private-label brand", "Veterinary / farm", "Salon / barber", "Other"];
 
-/** Quotation request. Sends the visitor's details and Quote List to SurgiCore on WhatsApp. */
+/** Quotation request. Sends the details and Quote List by WhatsApp or email — no server needed. */
 export function EnquiryForm() {
   const { items, ready, setOpen } = useQuote();
-  const [sent, setSent] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const [sent, setSent] = useState<"" | "wa" | "mail">("");
 
-  function submit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
+  function compose() {
+    const f = new FormData(form.current!);
     const v = (k: string) => String(f.get(k) ?? "").trim();
-    const optional = (label: string, key: string) => (v(key) ? [`${label}: ${v(key)}`] : []);
-    const lines = [
-      "Quotation request (via website)",
+    const opt = (label: string, k: string) => (v(k) ? [`${label}: ${v(k)}`] : []);
+    return [
+      "Quotation request — SurgiCore International website",
       "",
       `Name: ${v("name")}`,
-      ...optional("Company", "company"),
+      ...opt("Company", "company"),
       `Email: ${v("email")}`,
-      ...optional("Phone", "phone"),
-      `Country: ${v("country")}`,
+      ...opt("Phone", "phone"),
+      `Country / city: ${v("country")}`,
       `Buyer type: ${v("type")}`,
       "",
-      ...(items.length ? ["Items:", ...items.map((i) => `- ${i.code} ${i.name}, ${i.size} × ${i.qty}${i.note ? ` (${i.note})` : ""}`), ""] : []),
-      `Requirements: ${v("message")}`,
-    ];
-    window.open(waLink(lines.join("\n")), "_blank", "noopener");
-    setSent(true);
+      ...(items.length
+        ? ["Instruments:", ...items.map((i) => `• ${i.name} (${i.code}) × ${i.qty}${i.note ? ` — ${i.note}` : ""}`), ""]
+        : []),
+      `Requirements: ${v("message") || "—"}`,
+    ].join("\n");
+  }
+
+  function send(via: "wa" | "mail") {
+    if (!form.current!.reportValidity()) return;
+    const body = compose();
+    if (via === "wa") window.open(waLink(body), "_blank", "noopener");
+    else window.location.href = mailLink("Quotation request", body);
+    setSent(via);
   }
 
   return (
-    <form className="card" onSubmit={submit}>
-      <div className="notice" style={{ marginBottom: 18 }}>
+    <form ref={form} className="card" id="enquiry" onSubmit={(e) => { e.preventDefault(); send("wa"); }}>
+      <h2 style={{ fontSize: "1.5rem" }}>Request a quotation</h2>
+      <div className="qsummary">
         {!ready ? "Loading your Quote List…" : items.length ? (
           <>
-            <b>{items.length} item{items.length > 1 ? "s" : ""} from your Quote List will be included:</b>
-            <ul style={{ margin: ".4rem 0 0", paddingLeft: "1.1rem" }}>
-              {items.map((i) => <li key={`${i.code}-${i.size}`}>{i.code} {i.name}, {i.size} × {i.qty}{i.note && ` (${i.note})`}</li>)}
-            </ul>
-            <button type="button" className="linklike" onClick={() => setOpen(true)}>Edit list</button>
+            <b>{items.length} instrument famil{items.length > 1 ? "ies" : "y"} from your Quote List will be included:</b>
+            <ul>{items.map((i) => <li key={i.code}>{i.name} ({i.code}) × {i.qty}{i.note && ` — ${i.note}`}</li>)}</ul>
+            <button type="button" className="linklike" onClick={() => setOpen(true)}>Edit Quote List</button>
           </>
-        ) : <>Your Quote List is empty. Describe what you need below, or <Link href="/products">add products first</Link>.</>}
+        ) : <>Your Quote List is empty. Describe what you need below, or <Link href="/products">add instruments first</Link>.</>}
       </div>
       <div className="grid2">
         <div className="field"><label htmlFor="name">Full name *</label><input id="name" name="name" required autoComplete="name" /></div>
-        <div className="field"><label htmlFor="company">Company</label><input id="company" name="company" autoComplete="organization" /></div>
-        <div className="field"><label htmlFor="email">Email *</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
+        <div className="field"><label htmlFor="company">Company / organisation</label><input id="company" name="company" autoComplete="organization" /></div>
+        <div className="field"><label htmlFor="email">Email address *</label><input id="email" name="email" type="email" required autoComplete="email" /></div>
         <div className="field"><label htmlFor="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" autoComplete="tel" /></div>
-        <div className="field"><label htmlFor="country">Country *</label><input id="country" name="country" required autoComplete="country-name" /></div>
-        <div className="field"><label htmlFor="type">I am a…</label>
-          <select className="f" id="type" name="type">{TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
+        <div className="field"><label htmlFor="country">Delivery country and city *</label><input id="country" name="country" required autoComplete="country-name" /></div>
+        <div className="field"><label htmlFor="type">I am a…</label><select id="type" name="type">{BUYER.map((b) => <option key={b}>{b}</option>)}</select></div>
       </div>
-      <div className="field"><label htmlFor="message">Your requirements *</label>
-        <textarea id="message" name="message" rows={5} required placeholder="Instrument names or codes, sizes, quantities, finish, branding…" /></div>
-      <div className="field"><label className="check"><input type="checkbox" required /> I agree to be contacted about this enquiry (<Link href="/privacy">privacy policy</Link>).</label></div>
-      <button className="btn btn-primary" type="submit">Send request on WhatsApp</button>
-      <p className="hint" style={{ marginTop: 10 }}>Opens WhatsApp with your request already written. Just press send. <Ph2>Email delivery can be added once the business email is set up.</Ph2></p>
-      {sent && <div className="ok" role="status">WhatsApp should have opened in a new tab with your request. If it didn&apos;t, message us on +92 308 5430325.</div>}
+      <div className="field">
+        <label htmlFor="message">Your requirements{items.length ? "" : " *"}</label>
+        <textarea id="message" name="message" rows={5} required={!items.length} placeholder="Instrument names or codes, models, sizes, materials, finishes, branding and quantities." />
+        <span className="hint">Please do not include patient information or payment details.</span>
+      </div>
+      <div className="field">
+        <label className="check"><input type="checkbox" required /> <span>I have read the <Link href="/privacy" target="_blank">privacy policy</Link> and agree to be contacted about this enquiry.</span></label>
+      </div>
+      <div className="send-row">
+        <button className="btn btn-wa" type="submit"><IconWhatsApp /> Send via WhatsApp</button>
+        <button className="btn btn-navy" type="button" onClick={() => send("mail")}><IconMail /> Send via email</button>
+      </div>
+      <p className="hint" style={{ marginTop: 12 }}>Your request opens in WhatsApp or your email app, ready to send to {SITE.email}. Sending an enquiry does not take payment or confirm an order.</p>
+      {sent && (
+        <div className="ok" role="status">
+          {sent === "wa" ? "WhatsApp opened in a new tab with your request. Press send to deliver it." : "Your email app opened with your request. Press send to deliver it."}
+          {" "}Didn&apos;t open? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call {SITE.phone}.
+        </div>
+      )}
     </form>
   );
-}
-
-function Ph2({ children }: { children: React.ReactNode }) {
-  return <span className="ph">{children}</span>;
 }

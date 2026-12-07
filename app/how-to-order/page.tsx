@@ -1,75 +1,63 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand, PageHero, Ph } from "@/components/site";
+import { SITE } from "@/lib/data";
+import { FAQS } from "@/lib/content";
+import { IconArrow, IconDoc } from "@/components/icons";
+import { Cta, PageHero } from "@/components/site";
 
 export const metadata: Metadata = {
   title: "How to Order",
-  description: "How to order from SurgiCore International: build a Quote List, receive a quotation, approve samples, and we ship worldwide.",
+  description: "How to request a quotation from SurgiCore International: choose your instruments, share your requirements and receive a tailored quotation. No payment is taken online.",
   alternates: { canonical: "/how-to-order" },
 };
 
-const FAQ = [
-  ["Why can't I buy directly on the website?", "Most customers order in bulk, often with custom finishes or their own branding. A quotation gives you the right price for your exact order instead of a fixed retail price."],
-  ["Can you put our brand on the instruments?", "Yes. We laser-mark your logo and can supply branded pouches, boxes and labels."],
-  ["Can you make an instrument from our drawing or sample?", "Yes. Send a drawing, photos or a physical sample and we'll quote for production."],
-  ["Which countries do you ship to?", "Worldwide. Shipping cost is included in your quotation."],
-  ["Do you provide certificates and test reports?", "Yes. Material certificates and inspection reports are available with orders on request."],
+const STEPS = [
+  ["Explore the catalogue", "Browse departments or search by instrument name or product code. You can also download the full catalogue as a PDF."],
+  ["Build your Quote List", "Add the instrument families you need. Set quantities and note the models, sizes, materials, finishes or branding you require."],
+  ["Send your request", "Add your contact and delivery details, then send your list to our team by WhatsApp or email in one click."],
+  ["Review your quotation", "Our team confirms specifications, pricing, availability and delivery in writing before you confirm an order."],
 ];
 
 export default function HowToOrderPage() {
-  const faqJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-  };
+  const ordering = FAQS.find((g) => g.h === "Ordering")?.qa ?? [];
   return (
     <>
-      <PageHero crumbs={[["Home", "/"], ["How to order"]]} title="How to order">
-        We sell by quotation, not online checkout. Prices depend on quantity, finish and branding, so we confirm everything with you first.
+      <PageHero crumbs={[["Home", "/"], ["How to order"]]} title="How to request a quotation" image="/images/hero-tray.jpg">
+        Choose your instruments. Share your requirements. Receive a tailored quotation.
       </PageHero>
 
-      <section>
+      <section className="section">
         <div className="wrap">
-          <div className="steps four" style={{ marginTop: 0 }}>
-            <div className="step"><div className="n">1</div><h3>Build your Quote List</h3><p>Browse <Link href="/products">products</Link>, pick sizes and click <b>Add to Quote</b>. Set quantities and notes in your list.</p></div>
-            <div className="step"><div className="n">2</div><h3>Send your request</h3><p>Submit the list from the <Link href="/contact">contact page</Link>. It arrives on our WhatsApp with every item listed.</p></div>
-            <div className="step"><div className="n">3</div><h3>Receive a quotation</h3><p>Within <Ph>1 business day</Ph> we send prices, lead time, shipping cost and payment terms.</p></div>
-            <div className="step"><div className="n">4</div><h3>Confirm &amp; ship</h3><p>Approve the quotation (and samples if needed). We produce, inspect and ship with tracking.</p></div>
+          <div className="steps">
+            {STEPS.map(([t, d], i) => <div className="step" key={t}><div className="n">0{i + 1}</div><h3>{t}</h3><p>{d}</p></div>)}
+          </div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 32 }}>
+            <Link className="btn btn-primary" href="/products">Browse instruments <IconArrow size={16} /></Link>
+            <a className="btn btn-outline" href={SITE.catalogue.href} target="_blank" rel="noopener"><IconDoc size={17} /> Download catalogue</a>
           </div>
         </div>
       </section>
 
-      <section id="shipping" style={{ background: "var(--bg)" }}>
-        <div className="wrap faq-grid">
-          <div><div className="eyebrow">Shipping &amp; payment</div><h2>The details</h2></div>
-          <table className="spec-table" style={{ marginTop: 0, background: "#fff" }}>
-            <tbody>
-              <tr><th>Minimum order</th><td><Ph>50 pieces</Ph> per pattern (standard), <Ph>200 pieces</Ph> (custom / private label)</td></tr>
-              <tr><th>Lead time</th><td>Stock items <Ph>7–10 days</Ph> · Custom production <Ph>4–6 weeks</Ph></td></tr>
-              <tr><th>Shipping</th><td>DHL, FedEx or UPS for small orders. Sea or air freight for large orders.</td></tr>
-              <tr><th>Payment</th><td>Bank transfer (T/T). <Ph>Add other accepted methods.</Ph></td></tr>
-              <tr><th>Samples</th><td>Available before bulk orders. <Ph>State whether samples are free or paid.</Ph></td></tr>
-              <tr><th>Returns</th><td>Defective items replaced free of charge. <Ph>Add the return period.</Ph></td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="faq">
-        <div className="wrap faq-grid">
+      <section className="section bg-soft">
+        <div className="wrap split">
           <div>
-            <div className="eyebrow">FAQs</div>
-            <h2>Common questions</h2>
-            <p className="lead">Can&apos;t find your answer? <Link href="/contact">Contact us</Link> or message us on WhatsApp.</p>
+            <div className="eyebrow">Before you send</div>
+            <h2>Have this information ready</h2>
+            <ul className="checks">
+              <li><div><b>Instrument names or codes</b><span>Include the instrument family name or reference code (for example SUB-0002) for each item.</span></div></li>
+              <li><div><b>Options and quantities</b><span>Preferred models, sizes, materials, finishes and how many of each you need.</span></div></li>
+              <li><div><b>Delivery country and city</b><span>So we can confirm shipping options, timing and costs with your quotation.</span></div></li>
+              <li><div><b>Contact details</b><span>Your name, email address and, if you prefer, a phone or WhatsApp number.</span></div></li>
+            </ul>
+            <p className="muted" style={{ marginTop: 22 }}>No payment is taken when you send a quotation request.</p>
           </div>
           <div>
-            {FAQ.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+            {ordering.map(([q, a], i) => <details className="qa" key={q} open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
+            <p style={{ marginTop: 22 }}><Link className="link-arrow" href="/faqs">All FAQs →</Link> &nbsp; <Link className="link-arrow" href="/delivery">Delivery →</Link> &nbsp; <Link className="link-arrow" href="/returns">Returns →</Link></p>
           </div>
         </div>
       </section>
-
-      <CtaBand title="Ready to get a price?" text="Start by adding instruments to your Quote List." href="/products" label="Browse products" />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      <Cta title="Ready to request a quotation?" text="Add instruments to your Quote List, or send us your requirements directly." />
     </>
   );
 }

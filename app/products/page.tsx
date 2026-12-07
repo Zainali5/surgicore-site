@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Catalog } from "@/components/catalog";
 
 export const metadata: Metadata = {
-  title: "Products",
-  description: "Browse surgical, dental, orthopedic, veterinary, livestock, beauty and barber instruments. Add items to your Quote List and request a quotation.",
+  title: "All Instruments",
+  description: "Browse 37 instrument families across 8 departments: general surgical, dental, orthopedic, gynecological, veterinary, livestock, beauty and barbering. Request a quotation.",
   alternates: { canonical: "/products" },
 };
 

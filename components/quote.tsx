@@ -1,27 +1,32 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { IconList } from "./icons";
 
-export type QuoteItem = { code: string; name: string; size: string; qty: number; note: string };
+/** One line in the visitor's Quote List: an instrument family plus their requirements. */
+export type QuoteItem = { code: string; name: string; image: string; url: string; qty: number; note: string };
 
 type QuoteCtx = {
   items: QuoteItem[];
   ready: boolean;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (item: Omit<QuoteItem, "note">) => void;
+  add: (item: Omit<QuoteItem, "qty" | "note">, qty?: number, note?: string) => void;
+  has: (code: string) => boolean;
   update: (i: number, patch: Partial<QuoteItem>) => void;
   remove: (i: number) => void;
   clear: () => void;
 };
 
 const Ctx = createContext<QuoteCtx | null>(null);
-const KEY = "surgicore-quote";
+const KEY = "surgicore-quote-v2";
 
-// Saved quote list lives in localStorage; this tiny store lets every component read it.
+// The list is kept in the visitor's browser (localStorage) until they send it.
 const listeners = new Set<() => void>();
 let cache: QuoteItem[] | null = null;
+const EMPTY: QuoteItem[] = [];
 function read(): QuoteItem[] {
   if (cache) return cache;
   try { cache = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { cache = []; }
@@ -29,16 +34,15 @@ function read(): QuoteItem[] {
 }
 function write(next: QuoteItem[]) {
   cache = next;
-  localStorage.setItem(KEY, JSON.stringify(next));
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }
   listeners.forEach((l) => l());
 }
-const EMPTY: QuoteItem[] = [];
-const subscribe = (l: () => void) => {
+function subscribe(l: () => void) {
   listeners.add(l);
   const onStorage = (e: StorageEvent) => { if (e.key === KEY) { cache = null; l(); } };
   window.addEventListener("storage", onStorage);
   return () => { listeners.delete(l); window.removeEventListener("storage", onStorage); };
-};
+}
 
 export function QuoteProvider({ children }: { children: React.ReactNode }) {
   const items = useSyncExternalStore(subscribe, read, () => EMPTY);
@@ -46,21 +50,31 @@ export function QuoteProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const add = useCallback((item: Omit<QuoteItem, "note">) => {
+  const add = useCallback((item: Omit<QuoteItem, "qty" | "note">, qty = 1, note = "") => {
     const cur = read();
-    const i = cur.findIndex((x) => x.code === item.code && x.size === item.size);
-    write(i >= 0 ? cur.map((x, k) => (k === i ? { ...x, qty: x.qty + item.qty } : x)) : [...cur, { ...item, note: "" }]);
+    const i = cur.findIndex((x) => x.code === item.code);
+    if (i >= 0) {
+      write(cur.map((x, k) => (k === i ? { ...x, qty: x.qty + qty, note: note ? [x.note, note].filter(Boolean).join("; ") : x.note } : x)));
+    } else {
+      write([...cur, { ...item, qty, note }]);
+    }
   }, []);
+  const has = useCallback((code: string) => read().some((x) => x.code === code), []);
   const update = useCallback((i: number, patch: Partial<QuoteItem>) => write(read().map((x, k) => (k === i ? { ...x, ...patch } : x))), []);
   const remove = useCallback((i: number) => write(read().filter((_, k) => k !== i)), []);
   const clear = useCallback(() => write([]), []);
 
-  return <Ctx.Provider value={{ items, ready, open, setOpen, add, update, remove, clear }}>{children}<QuoteDrawer /></Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ items, ready, open, setOpen, add, has, update, remove, clear }}>
+      {children}
+      <QuoteDrawer />
+    </Ctx.Provider>
+  );
 }
 
 export function useQuote() {
@@ -72,45 +86,44 @@ export function useQuote() {
 export function QuoteButton() {
   const { items, setOpen } = useQuote();
   return (
-    <button className="btn btn-primary btn-sm quote-btn" onClick={() => setOpen(true)} aria-label={`Open quote list, ${items.length} items`}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M9 5h11M9 12h11M9 19h11M4 5h.01M4 12h.01M4 19h.01" /></svg>
-      Quote List
-      {items.length > 0 && <span className="badge">{items.length}</span>}
+    <button className="btn btn-primary btn-sm quote-btn" onClick={() => setOpen(true)} aria-label={`Open quote list (${items.length} items)`}>
+      <IconList size={17} /><span className="lbl">Quote List</span><span className="badge">{items.length}</span>
     </button>
   );
 }
 
-export function AddToQuote({ code, name, sizes, withQty = false }: { code: string; name: string; sizes: string[]; withQty?: boolean }) {
-  const { add, setOpen } = useQuote();
-  const [size, setSize] = useState(sizes[0]);
-  const [qty, setQty] = useState(withQty ? 50 : 10);
-  const [added, setAdded] = useState(false);
+type FamilyRef = { code: string; name: string; image: string; url: string };
 
-  const onAdd = () => {
-    add({ code, name, size, qty: Math.max(1, qty || 1) });
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1400);
-    if (withQty) setOpen(true);
-  };
-
-  if (withQty) {
-    return (
-      <div className="buy">
-        <div className="r">
-          <div><label htmlFor={`size-${code}`}>Size</label>
-            <select className="f" id={`size-${code}`} value={size} onChange={(e) => setSize(e.target.value)}>{sizes.map((s) => <option key={s}>{s}</option>)}</select></div>
-          <div><label htmlFor={`qty-${code}`}>Quantity</label>
-            <input id={`qty-${code}`} type="number" min={1} value={qty} onChange={(e) => setQty(+e.target.value)} /></div>
-        </div>
-        <button className="btn btn-primary btn-block" onClick={onAdd}>{added ? "✓ Added to your Quote List" : "+ Add to Quote List"}</button>
-      </div>
-    );
-  }
+/** Compact "Add to quote" button used on family cards. */
+export function QuickAdd({ family }: { family: FamilyRef }) {
+  const { add, items } = useQuote();
+  const [flash, setFlash] = useState(false);
+  const inList = items.some((x) => x.code === family.code);
   return (
-    <div className="row">
-      <select aria-label={`Size for ${name}`} value={size} onChange={(e) => setSize(e.target.value)}>{sizes.map((s) => <option key={s}>{s}</option>)}</select>
-      <button className={`btn btn-outline btn-sm${added ? " added" : ""}`} onClick={onAdd}>{added ? "✓ Added" : "+ Add to Quote"}</button>
-    </div>
+    <button
+      className={`btn btn-sm ${inList || flash ? "btn-outline added" : "btn-outline"}`}
+      onClick={() => { add(family); setFlash(true); setTimeout(() => setFlash(false), 1200); }}
+      aria-label={`Add ${family.name} to quote list`}
+    >
+      {flash ? "✓ Added" : inList ? "✓ In list" : "+ Quote"}
+    </button>
+  );
+}
+
+/** Full request box on a family page: quantity + requirements. */
+export function AddToQuoteBox({ family }: { family: FamilyRef }) {
+  const { add, setOpen } = useQuote();
+  const [qty, setQty] = useState(1);
+  const [note, setNote] = useState("");
+  return (
+    <form className="buy" onSubmit={(e) => { e.preventDefault(); add(family, Math.max(1, qty || 1), note.trim()); setNote(""); setOpen(true); }}>
+      <div className="r">
+        <div><label htmlFor="qty">Quantity</label><input id="qty" type="number" min={1} value={qty} onChange={(e) => setQty(+e.target.value)} /></div>
+        <div><label htmlFor="req">Your requirements</label><input id="req" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Model, size, material, finish, branding…" /></div>
+      </div>
+      <button className="btn btn-primary btn-block" type="submit"><IconList size={17} /> Add to Quote List</button>
+      <span className="hint">No payment is taken. Specifications, pricing, availability and delivery are confirmed in your quotation.</span>
+    </form>
   );
 }
 
@@ -120,26 +133,35 @@ function QuoteDrawer() {
     <>
       <div className={`scrim${open ? " show" : ""}`} onClick={() => setOpen(false)} />
       <aside className={`drawer${open ? " show" : ""}`} aria-label="Quote list" aria-hidden={!open} inert={!open}>
-        <div className="drawer-head"><h3>Your Quote List</h3><button className="x" onClick={() => setOpen(false)} aria-label="Close">×</button></div>
+        <div className="drawer-head">
+          <h3>Your Quote List <span className="muted" style={{ fontWeight: 500, fontSize: ".9rem" }}>({items.length})</span></h3>
+          <button className="x" onClick={() => setOpen(false)} aria-label="Close">×</button>
+        </div>
         <div className="qbody">
           {items.length === 0 ? (
-            <div className="qempty">Your Quote List is empty.<br /><Link href="/products" onClick={() => setOpen(false)}>Browse products</Link></div>
+            <div className="qempty">
+              <p>Your Quote List is empty.</p>
+              <Link className="btn btn-outline btn-sm" href="/products" onClick={() => setOpen(false)}>Browse instruments</Link>
+            </div>
           ) : items.map((i, k) => (
-            <div className="qitem" key={`${i.code}-${i.size}`}>
-              <div className="top">
-                <div><div className="code">{i.code} · {i.size}</div><b>{i.name}</b></div>
-                <button className="rm" onClick={() => remove(k)}>Remove</button>
-              </div>
-              <div className="ctrl">
-                <input type="number" min={1} value={i.qty} aria-label={`Quantity of ${i.name}`} onChange={(e) => update(k, { qty: Math.max(1, +e.target.value || 1) })} />
-                <input placeholder="Note (finish, branding…)" value={i.note} aria-label={`Note for ${i.name}`} onChange={(e) => update(k, { note: e.target.value })} />
+            <div className="qitem" key={i.code}>
+              <Link href={i.url} className="thumb" onClick={() => setOpen(false)}><Image src={i.image} alt="" fill sizes="64px" /></Link>
+              <div>
+                <div className="top">
+                  <div><span className="code-tag">{i.code}</span><br /><b>{i.name}</b></div>
+                  <button className="rm" onClick={() => remove(k)}>Remove</button>
+                </div>
+                <div className="ctrl">
+                  <input type="number" min={1} value={i.qty} aria-label={`Quantity for ${i.name}`} onChange={(e) => update(k, { qty: Math.max(1, +e.target.value || 1) })} />
+                  <input value={i.note} placeholder="Model, size, finish…" aria-label={`Requirements for ${i.name}`} onChange={(e) => update(k, { note: e.target.value })} />
+                </div>
               </div>
             </div>
           ))}
         </div>
         <div className="qfoot">
-          <p className="hint">No prices or payment here. We&apos;ll reply with a full quotation.</p>
-          <Link className="btn btn-primary btn-block" href="/contact" onClick={() => setOpen(false)}>Request quotation</Link>
+          <Link className={`btn btn-primary btn-block${items.length ? "" : " disabled"}`} href="/contact#enquiry" onClick={() => setOpen(false)}>Request a quotation</Link>
+          <span className="hint" style={{ textAlign: "center" }}>No payment is taken. Our team confirms everything in writing.</span>
         </div>
       </aside>
     </>
